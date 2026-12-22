@@ -264,6 +264,19 @@ async function sair() {
 function ligar() {
   $("#form-login").addEventListener("submit", (e) => { e.preventDefault(); autenticar(false); });
   $("#criar-conta").addEventListener("click", () => autenticar(true));
+  $("#reenviar-confirmacao").addEventListener("click", async () => {
+    const email = $("#email").value.trim();
+    if (!email) return alert("Digite seu e-mail primeiro.");
+    const { error } = await sb.auth.resend({
+      type: "signup",
+      email,
+      options: {
+        emailRedirectTo: new URL("./", window.location.href).href,
+      },
+    });
+    if (error) return alert(explicar(error));
+    alert("Enviei outro e-mail de confirmação. Abra a mensagem mais recente e clique no link.");
+  });
   $("#criar-codigo").addEventListener("click", async () => {
     const nome = pegarNome(); if (!nome) return;
     const { error } = await sb.rpc("criar_casal", { p_nome: nome });
