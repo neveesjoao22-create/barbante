@@ -48,6 +48,7 @@ const ERROS = {
   "Invalid login credentials": "E-mail ou senha incorretos.",
   "User already registered": "Esse e-mail já tem conta. Toque em Entrar.",
   "Signups not allowed for this instance": "Novos cadastros estão fechados.",
+  "Email not confirmed": "Seu e-mail ainda não foi confirmado. Abra o e-mail enviado pelo Supabase e clique no link de confirmação.",
 };
 const explicar = (e) => ERROS[e.message] || `Erro: ${e.message || "sem mensagem"}` + (e.code ? ` | Código: ${e.code}` : "") + (e.status ? ` | HTTP: ${e.status}` : "");
 
@@ -55,7 +56,14 @@ async function autenticar(criar) {
   if (!$("#form-login").reportValidity()) return;
   const dados = { email: $("#email").value.trim(), password: $("#senha").value };
   try {
-    const { data, error } = criar ? await sb.auth.signUp(dados) : await sb.auth.signInWithPassword(dados);
+    const { data, error } = criar
+      ? await sb.auth.signUp({
+          ...dados,
+          options: {
+            emailRedirectTo: new URL("./", window.location.href).href,
+          },
+        })
+      : await sb.auth.signInWithPassword(dados);
     if (error) return alert(explicar(error));
     if (!data.session) return alert("Conta criada. Confirme pelo e-mail e depois toque em Entrar.");
     eu = data.session.user;
