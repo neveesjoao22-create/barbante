@@ -291,7 +291,17 @@ async function iniciar() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(console.error);
   if (!window.supabase) { $("#msg-carregando").textContent = "Sem conexão. Abra de novo quando a internet voltar."; return; }
   if (CONFIG.SUPABASE_URL.includes("SEU-PROJETO")) { $("#msg-carregando").textContent = "Falta preencher o arquivo config.js (veja o guia)."; return; }
-  sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+  // Garante que toda chamada ao Supabase leve a chave pública no cabeçalho apikey.
+  // O SDK já faz isso normalmente; esta camada protege também contra falhas de configuração
+  // ou versões antigas do cliente/cache que deixem o cabeçalho de fora.
+  const fetchComApikey = (url, opcoes = {}) => {
+    const cabecalhos = new Headers(opcoes.headers || {});
+    cabecalhos.set("apikey", CONFIG.SUPABASE_KEY);
+    return fetch(url, { ...opcoes, headers: cabecalhos });
+  };
+  sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY, {
+    global: { fetch: fetchComApikey },
+  });
   ligar();
   pintarTermometro();
   $(".dica-instalar").hidden = !ehIOS || instalado();
