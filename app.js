@@ -297,7 +297,7 @@ async function iniciar() {
   if (!window.supabase) { $("#msg-carregando").textContent = "Sem conexão. Abra de novo quando a internet voltar."; return; }
   if (CONFIG.SUPABASE_URL.includes("SEU-PROJETO")) { $("#msg-carregando").textContent = "Falta preencher o arquivo config.js (veja o guia)."; return; }
   // Versão de diagnóstico para confirmar que o navegador carregou este arquivo.
-  console.info("[Barbante] versão 5 carregada.");
+  console.info("[Barbante] versão 6 carregada.");
   // Preserva os cabeçalhos da requisição e garante o envio da chave pública.
   const fetchComApikey = (entrada, opcoes = {}) => {
     const cabecalhos = new Headers(entrada instanceof Request ? entrada.headers : undefined);
