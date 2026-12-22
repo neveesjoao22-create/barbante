@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Barbante</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Barbante">
+  <meta name="theme-color" content="#F8F9FA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14181D" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <section id="tela-carregando" class="tela"><h1>Barbante</h1><p id="msg-carregando" class="legenda">Esticando o barbante…</p></section>
+
+  <section id="tela-login" class="tela" hidden>
+    <h1>Barbante</h1>
+    <p class="legenda">Um telefone de latinha só para vocês dois.</p>
+    <form id="form-login" class="cartao">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="senha">Senha (mínimo 6 caracteres)</label>
+      <input id="senha" type="password" autocomplete="current-password" minlength="6" required>
+      <button class="botao principal">Entrar</button>
+      <button type="button" id="criar-conta" class="botao contorno">Criar conta</button>
+    </form>
+    <p class="dica-instalar legenda" hidden>No iPhone: antes de entrar, toque em Compartilhar e em “Adicionar à Tela de Início”. Depois abra pelo ícone.</p>
+  </section>
+
+  <section id="tela-parear" class="tela" hidden>
+    <h1>Amarrem as duas pontas</h1>
+    <p class="legenda">Um cria o código, o outro digita.</p>
+    <label for="nome">Como o seu amor vai ver seu nome</label>
+    <input id="nome" maxlength="30" autocomplete="given-name">
+    <div id="caixa-codigo" class="caixa-codigo" hidden>
+      <span>Seu código (vale por 24 h)</span>
+      <strong id="meu-codigo"></strong>
+      <span>Esperando a outra ponta…</span>
+    </div>
+    <button id="criar-codigo" class="botao principal">Criar código</button>
+    <form id="form-codigo">
+      <label for="codigo">Recebeu um código?</label>
+      <input id="codigo" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" required>
+      <button class="botao contorno">Entrar com código</button>
+    </form>
+    <button class="botao texto sair">Sair da conta</button>
+  </section>
+
+  <div id="app" hidden>
+    <section id="aba-inicio" class="tela">
+      <h1>Barbante</h1>
+      <div class="telefone">
+        <svg viewBox="0 0 350 170" aria-hidden="true">
+          <path id="barbante" class="fio" d="M62 62 Q175 170 288 62"/>
+          <g class="lata"><path d="M14 36 60 46V80L14 90Z"/><ellipse cx="14" cy="63" rx="9" ry="27"/><path d="M336 36 290 46V80L336 90Z"/><ellipse cx="336" cy="63" rx="9" ry="27"/></g>
+          <text x="10" y="128">Você</text><text id="nome-par-svg" x="340" y="128" text-anchor="end"></text>
+        </svg>
+      </div>
+      <button id="pensando" class="botao principal gigante">Pensando em você</button>
+      <p id="status-toque" class="legenda" role="status"></p>
+      <div class="bento">
+        <button id="cartao-humor-par" class="cartao humor-par">
+          <span class="legenda"><span class="nome-par"></span> está</span>
+          <strong id="humor-par"></strong>
+          <span id="recado-par"></span>
+        </button>
+        <div id="cartao-toque" class="cartao toque">
+          <span>Último toque</span>
+          <strong id="ultimo-toque">–</strong>
+          <span id="quem-toque"></span>
+        </div>
+      </div>
+      <button id="atalho-avisos" class="botao contorno" hidden>Ativar notificações</button>
+    </section>
+
+    <section id="aba-humor" class="tela" hidden>
+      <h1>Como você está?</h1>
+      <div id="termometro">
+        <output id="nome-humor" for="nivel"></output>
+        <input id="nivel" type="range" min="1" max="5" step="1" value="3" aria-label="Seu humor">
+        <div class="pontas"><span>preciso de colo</span><span>radiante</span></div>
+      </div>
+      <label for="recado">Recado curto (opcional)</label>
+      <input id="recado" maxlength="140" placeholder="ex.: dia corrido, mas bom">
+      <button id="enviar-humor" class="botao escuro">Enviar humor</button>
+      <p id="status-humor" class="legenda" role="status"></p>
+      <h2><span class="nome-par"></span>, últimos 7 dias</h2>
+      <div class="cartao"><svg id="contas" viewBox="0 0 320 110" role="img"></svg></div>
+      <ul id="historico"></ul>
+    </section>
+
+    <section id="aba-ajustes" class="tela" hidden>
+      <h1>Ajustes</h1>
+      <div class="cartao">
+        <h2>Notificações</h2>
+        <div id="instrucao-ios">
+          <p><strong>No iPhone</strong> (iOS 16.4 ou mais novo), os avisos só funcionam com o app na tela inicial:</p>
+          <ol><li>Abra o site no Safari</li><li>Toque em Compartilhar</li><li>Escolha “Adicionar à Tela de Início”</li><li>Abra pelo ícone novo e toque no botão abaixo</li></ol>
+        </div>
+        <button id="ativar" class="botao principal">Ativar notificações</button>
+        <p id="status-avisos" class="legenda" role="status"></p>
+      </div>
+      <button class="botao contorno sair">Sair da conta</button>
+      <button id="desfazer" class="botao texto">Desfazer o par e apagar o histórico</button>
+    </section>
+
+    <nav aria-label="Telas">
+      <button data-aba="inicio" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.500V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg>Início</button>
+      <button data-aba="humor"><svg viewBox="0 0 24 24"><path d="M14 14.800V5a2 2 0 1 0-4 0v9.800a4 4 0 1 0 4 0Z"/></svg>Humor</button>
+      <button data-aba="ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Ajustes</button>
+    </nav>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
