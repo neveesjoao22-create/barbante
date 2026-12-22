@@ -12,6 +12,13 @@ const hora = (d) => new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", m
 const diaCurto = (d) => new Date(d).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
 
 let sb, eu = null, par = null, canal = null, espera = null, ultimoToqueVisto = null;
+let autenticacaoEmAndamento = false;
+
+function bloquearBotoesAuth(bloquear) {
+  $("#form-login").querySelectorAll("button").forEach((botao) => {
+    botao.disabled = bloquear;
+  });
+}
 
 function mostrar(id) {
   for (const t of ["tela-carregando", "tela-login", "tela-parear", "app"]) $("#" + t).hidden = t !== id;
@@ -46,15 +53,38 @@ const ERROS = {
   codigo_proprio: "Esse é o seu código. Mande para a outra pessoa.",
   ja_pareado: "Essa conta já está pareada.",
   "Invalid login credentials": "E-mail ou senha incorretos.",
-  "User already registered": "Esse e-mail já tem conta. Toque em Entrar.",
+  "User already registered": "Esse e-mail já tem conta. Toque em Entrar; não tente cadastrar novamente.",
+  email_exists: "Esse e-mail já tem conta. Toque em Entrar.",
+  user_already_exists: "Esse e-mail já tem conta. Toque em Entrar.",
   "Signups not allowed for this instance": "Novos cadastros estão fechados.",
   "Email not confirmed": "Seu e-mail ainda não foi confirmado. Abra o e-mail enviado pelo Supabase e clique no link de confirmação.",
 };
-const explicar = (e) => ERROS[e.message] || `Erro: ${e.message || "sem mensagem"}` + (e.code ? ` | Código: ${e.code}` : "") + (e.status ? ` | HTTP: ${e.status}` : "");
+
+function explicar(e) {
+  const codigo = String(e?.code || "").toLowerCase();
+  const mensagem = String(e?.message || "").toLowerCase();
+  if (codigo.includes("over_email_send_rate_limit") || mensagem.includes("email rate limit")) {
+    return "O limite de envio de e-mails do Supabase foi atingido. No serviço grátis padrão são 2 e-mails por hora para o projeto inteiro. Não clique novamente: aguarde a liberação do limite ou configure um SMTP próprio no Supabase.";
+  }
+  if (codigo.includes("over_request_rate_limit") || (e?.status === 429 && !mensagem.includes("email"))) {
+    return "Muitas tentativas em pouco tempo. Pare de tentar e aguarde alguns minutos antes de entrar novamente.";
+  }
+  if (codigo.includes("email_address_not_authorized")) {
+    return "O serviço de e-mail padrão do Supabase só envia para endereços autorizados da equipe do projeto. Para enviar a qualquer e-mail, configure um SMTP próprio.";
+  }
+  if (codigo.includes("email_not_confirmed") || mensagem === "email not confirmed") {
+    return "Seu e-mail ainda não foi confirmado. Abra a mensagem de confirmação e clique no link antes de entrar.";
+  }
+  const chave = e?.message || e?.code || "sem mensagem";
+  return `Erro: ${ERROS[chave] || chave}` + (e?.code ? ` | Código: ${e.code}` : "") + (e?.status ? ` | HTTP: ${e.status}` : "");
+}
 
 async function autenticar(criar) {
+  if (autenticacaoEmAndamento) return;
   if (!$("#form-login").reportValidity()) return;
   const dados = { email: $("#email").value.trim(), password: $("#senha").value };
+  autenticacaoEmAndamento = true;
+  bloquearBotoesAuth(true);
   try {
     const { data, error } = criar
       ? await sb.auth.signUp({
@@ -65,12 +95,15 @@ async function autenticar(criar) {
         })
       : await sb.auth.signInWithPassword(dados);
     if (error) return alert(explicar(error));
-    if (!data.session) return alert("Conta criada. Confirme pelo e-mail e depois toque em Entrar.");
+    if (!data.session) return alert("Conta criada. Confirme pelo e-mail e depois toque em Entrar. Não tente criar a mesma conta novamente.");
     eu = data.session.user;
     await carregarPar();
   } catch (e) {
     console.error("Falha ao autenticar no Supabase:", e);
     alert(explicar(e));
+  } finally {
+    autenticacaoEmAndamento = false;
+    bloquearBotoesAuth(false);
   }
 }
 
@@ -265,17 +298,28 @@ function ligar() {
   $("#form-login").addEventListener("submit", (e) => { e.preventDefault(); autenticar(false); });
   $("#criar-conta").addEventListener("click", () => autenticar(true));
   $("#reenviar-confirmacao").addEventListener("click", async () => {
+    if (autenticacaoEmAndamento) return;
     const email = $("#email").value.trim();
     if (!email) return alert("Digite seu e-mail primeiro.");
-    const { error } = await sb.auth.resend({
-      type: "signup",
-      email,
-      options: {
-        emailRedirectTo: new URL("./", window.location.href).href,
-      },
-    });
-    if (error) return alert(explicar(error));
-    alert("Enviei outro e-mail de confirmação. Abra a mensagem mais recente e clique no link.");
+    autenticacaoEmAndamento = true;
+    bloquearBotoesAuth(true);
+    try {
+      const { error } = await sb.auth.resend({
+        type: "signup",
+        email,
+        options: {
+          emailRedirectTo: new URL("./", window.location.href).href,
+        },
+      });
+      if (error) return alert(explicar(error));
+      alert("Enviei o e-mail de confirmação. Abra a mensagem mais recente e clique no link.");
+    } catch (e) {
+      console.error("Falha ao reenviar confirmação:", e);
+      alert(explicar(e));
+    } finally {
+      autenticacaoEmAndamento = false;
+      bloquearBotoesAuth(false);
+    }
   });
   $("#criar-codigo").addEventListener("click", async () => {
     const nome = pegarNome(); if (!nome) return;
