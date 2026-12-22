@@ -49,16 +49,21 @@ const ERROS = {
   "User already registered": "Esse e-mail já tem conta. Toque em Entrar.",
   "Signups not allowed for this instance": "Novos cadastros estão fechados.",
 };
-const explicar = (e) => ERROS[e.message] || "Não deu certo. Confira a internet e tente de novo.";
+const explicar = (e) => ERROS[e.message] || `Erro: ${e.message || "sem mensagem"}` + (e.code ? ` | Código: ${e.code}` : "") + (e.status ? ` | HTTP: ${e.status}` : "");
 
 async function autenticar(criar) {
   if (!$("#form-login").reportValidity()) return;
   const dados = { email: $("#email").value.trim(), password: $("#senha").value };
-  const { data, error } = criar ? await sb.auth.signUp(dados) : await sb.auth.signInWithPassword(dados);
-  if (error) return alert(explicar(error));
-  if (!data.session) return alert("Conta criada. Confirme pelo e-mail e depois toque em Entrar.");
-  eu = data.session.user;
-  await carregarPar();
+  try {
+    const { data, error } = criar ? await sb.auth.signUp(dados) : await sb.auth.signInWithPassword(dados);
+    if (error) return alert(explicar(error));
+    if (!data.session) return alert("Conta criada. Confirme pelo e-mail e depois toque em Entrar.");
+    eu = data.session.user;
+    await carregarPar();
+  } catch (e) {
+    console.error("Falha ao autenticar no Supabase:", e);
+    alert(explicar(e));
+  }
 }
 
 async function carregarPar() {
