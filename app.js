@@ -83,7 +83,8 @@ async function carregarPar() {
   const { data: membros, error } = await sb.from("membros").select("user_id, nome, casal_id");
   if (error) { mostrar("tela-carregando"); $("#msg-carregando").textContent = "Sem conexão. Tentando de novo…"; espera = setTimeout(carregarPar, 4000); return; }
   const meu = membros.find((m) => m.user_id === eu.id);
-  par = membros.find((m) => m.user_id !== eu.id) || null;
+  // Nunca misture pessoas de casais diferentes: pode existir convite antigo sem par.
+  par = meu ? membros.find((m) => m.casal_id === meu.casal_id && m.user_id !== eu.id) || null : null;
   if (meu) $("#nome").value = meu.nome;
   else if (!$("#nome").value.trim()) $("#nome").value = "João";
   if (meu && par) return entrarNoApp();
@@ -247,11 +248,30 @@ async function assinar() {
   const reg = await navigator.serviceWorker.ready;
   const chave = base64ParaBytes(CONFIG.VAPID_PUBLIC_KEY);
   let sub = await reg.pushManager.getSubscription();
-  if (sub && new Uint8Array(sub.options.applicationServerKey).join() !== chave.join()) { await sub.unsubscribe(); sub = null; }
-  sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chave });
+  const chaveAtual = sub?.options?.applicationServerKey
+    ? Array.from(new Uint8Array(sub.options.applicationServerKey)).join(",")
+    : "";
+  if (sub && chaveAtual !== Array.from(chave).join(",")) {
+    await sub.unsubscribe();
+    sub = null;
+  }
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: chave,
+    });
+  }
   const j = sub.toJSON();
-  const { error } = await sb.rpc("salvar_assinatura", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+  if (!j.endpoint || !j.keys?.p256dh || !j.keys?.auth) {
+    throw new Error("O navegador criou uma assinatura incompleta.");
+  }
+  const { error } = await sb.rpc("salvar_assinatura", {
+    p_endpoint: j.endpoint,
+    p_p256dh: j.keys.p256dh,
+    p_auth: j.keys.auth,
+  });
   if (error) throw error;
+  return sub;
 }
 
 function avisos(texto, ativo) {
@@ -271,10 +291,32 @@ async function conferirAvisos() {
 }
 
 async function ativar() {
-  if (!temPush()) { abrirAba("ajustes"); return conferirAvisos(); }
-  const resposta = await Notification.requestPermission(); // precisa vir direto do toque no botão
-  if (resposta !== "granted") abrirAba("ajustes");
-  await conferirAvisos();
+  if (!temPush()) {
+    abrirAba("ajustes");
+    return conferirAvisos();
+  }
+  const botao = $("#ativar");
+  botao.disabled = true;
+  botao.textContent = "Ativando…";
+  try {
+    // A solicitação de permissão acontece diretamente após o toque do usuário.
+    const resposta = Notification.permission === "granted"
+      ? "granted"
+      : await Notification.requestPermission();
+    if (resposta !== "granted") {
+      avisos("Permissão não concedida. Libere as notificações nas configurações do celular.", false);
+      return;
+    }
+    await navigator.serviceWorker.ready;
+    await assinar();
+    avisos("Notificações ativadas neste celular. Faça o mesmo no outro aparelho.", true);
+  } catch (erro) {
+    console.error("Falha ao ativar notificações:", erro);
+    avisos(`Não consegui ativar: ${erro?.message || "verifique a conexão e tente novamente."}`, false);
+  } finally {
+    botao.disabled = false;
+    if (Notification.permission === "granted") botao.textContent = "Ativar notificações";
+  }
 }
 
 /* ---------- sair ---------- */
@@ -372,12 +414,19 @@ function ligar() {
     botao.disabled = true;
     $("#status-humor").textContent = "Enviando seu humor…";
     try {
-      const { error } = await sb.from("humores").insert({
-        nivel: Number($("#nivel").value),
-        recado: $("#recado").value.trim() || null,
+      const { data, error } = await sb.functions.invoke("toque", {
+        method: "POST",
+        body: {
+          acao: "humor",
+          nivel: Number($("#nivel").value),
+          recado: $("#recado").value.trim().slice(0, 140) || null,
+        },
       });
       if (error) throw error;
-      $("#status-humor").textContent = `Enviado! ${par.nome} já pode ver.`;
+      if (!data?.ok) throw new Error(data?.erro || "Não foi possível enviar o humor.");
+      $("#status-humor").textContent = data.enviados > 0
+        ? `Enviado! ${par.nome} recebeu seu humor.`
+        : `Humor salvo, mas o aviso não chegou (${data.assinaturas || 0} aparelho(s) registrado(s)). Confira as notificações nos Ajustes.`;
       $("#recado").value = "";
       termometroMexido = false;
       await atualizar();
