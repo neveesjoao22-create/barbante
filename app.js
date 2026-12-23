@@ -92,7 +92,7 @@ async function carregarPar() {
   desligarCanal();
   mostrar("tela-parear");
   if (meu) {
-    const { data } = await sb.from("casais").select("codigo").maybeSingle();
+    const { data } = await sb.from("casais").select("codigo").eq("id", meu.casal_id).maybeSingle();
     $("#meu-codigo").textContent = data?.codigo || "";
     $("#caixa-codigo").hidden = !data?.codigo;
     $("#criar-codigo").textContent = "Gerar novo convite";
