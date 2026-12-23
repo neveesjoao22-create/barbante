@@ -322,7 +322,7 @@ async function ativar() {
       return;
     }
     await navigator.serviceWorker.ready;
-    await assinar(true);
+    await assinar(false);
     ativado = true;
     avisos("Notificações ativadas neste celular. Faça o mesmo no outro aparelho.", true);
   } catch (erro) {
