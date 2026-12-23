@@ -1,10 +1,10 @@
 "use strict";
 const HUMORES = [
-  ["preciso de colo", "#8EA2D8"],
-  ["meio pra baixo", "#7CC0D3"],
-  ["de boa", "#93CBAE"],
-  ["feliz", "#F2B84B"],
-  ["radiante", "#FB8A68"],
+  ["Mal humor", "#8EA2D8"],
+  ["Triste", "#7CC0D3"],
+  ["Normal", "#93CBAE"],
+  ["Bom humor", "#F2B84B"],
+  ["Feliz", "#FB8A68"],
 ];
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
@@ -367,9 +367,26 @@ function ligar() {
   alvo.addEventListener("pointerup", soltarFio);
   alvo.addEventListener("pointercancel", soltarFio);
   $("#enviar-humor").addEventListener("click", async () => {
-    const { error } = await sb.from("humores").insert({ nivel: Number($("#nivel").value), recado: $("#recado").value.trim() || null });
-    $("#status-humor").textContent = error ? "Não foi. Tente de novo." : `Enviado. ${par.nome} já pode ver.`;
-    if (!error) { $("#recado").value = ""; termometroMexido = false; }
+    const botao = $("#enviar-humor");
+    if (botao.disabled || !par) return;
+    botao.disabled = true;
+    $("#status-humor").textContent = "Enviando seu humor…";
+    try {
+      const { error } = await sb.from("humores").insert({
+        nivel: Number($("#nivel").value),
+        recado: $("#recado").value.trim() || null,
+      });
+      if (error) throw error;
+      $("#status-humor").textContent = `Enviado! ${par.nome} já pode ver.`;
+      $("#recado").value = "";
+      termometroMexido = false;
+      await atualizar();
+    } catch (erro) {
+      console.error("Falha ao enviar humor:", erro);
+      $("#status-humor").textContent = "Não consegui enviar. Confira a conexão e tente novamente.";
+    } finally {
+      botao.disabled = false;
+    }
   });
   $("#ativar").addEventListener("click", ativar);
   $("#atalho-avisos").addEventListener("click", ativar);
