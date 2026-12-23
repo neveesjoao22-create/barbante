@@ -98,7 +98,10 @@ async function autenticar(criar) {
         })
       : await sb.auth.signInWithPassword(dados);
     if (error) return alert(explicar(error));
-    if (!data.session) return alert("Conta criada. Confirme pelo e-mail e depois toque em Entrar. Não tente criar a mesma conta novamente.");
+    if (!data.session && data.user?.identities?.length === 0) {
+      return alert("Esse e-mail já tem uma conta. Use Entrar ou toque em “Esqueci minha senha” para recuperar o acesso.");
+    }
+    if (!data.session) return alert("Conta criada. Confirme pelo e-mail e depois toque em Entrar. Confira também a caixa de spam.");
     eu = data.session.user;
     await carregarPar();
   } catch (e) {
