@@ -1,4 +1,4 @@
-const CACHE = "barbante-v18";
+const CACHE = "barbante-v19";
 const ARQUIVOS = ["./", "index.html", "estilo.css", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -22,14 +22,41 @@ self.addEventListener("fetch", (e) => {
 // Chega mesmo com o app fechado. O iPhone exige mostrar um aviso a cada push.
 self.addEventListener("push", (e) => {
   let d = {};
-  try { d = e.data.json(); } catch {}
-  e.waitUntil(Promise.all([
-    self.registration.showNotification(d.titulo || "Barbante", { body: d.corpo || "Puxaram o barbante.", icon: "icons/icon-192.png", tag: "toque", renotify: true }),
-    self.clients.matchAll({ type: "window" }).then((cs) => cs.forEach((c) => c.postMessage("toque"))),
-  ]));
+  try {
+    d = e.data ? e.data.json() : {};
+  } catch {
+    d = { corpo: e.data?.text() || "Você recebeu um carinho." };
+  }
+  const instante = Number(d.timestamp) || Date.now();
+  const opcoes = {
+    body: d.corpo || "Puxaram o barbante. 🧵",
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png",
+    tag: d.tag || "barbante-" + instante,
+    renotify: true,
+    timestamp: instante,
+    vibrate: [180, 80, 180],
+    requireInteraction: true,
+    data: { url: d.url || "./", tipo: d.tipo || "toque" },
+  };
+  e.waitUntil((async () => {
+    // O iOS exige uma notificação visível para cada push recebido.
+    await self.registration.showNotification(d.titulo || "Barbante 💗", opcoes);
+    const clientes = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    clientes.forEach((cliente) => cliente.postMessage({ tipo: "barbante-atualizar" }));
+  })());
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) =>
-    cs.length ? cs[0].focus() : self.clients.openWindow("./")));
+  const destino = e.notification.data?.url || "./";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clientes) => {
+    for (const cliente of clientes) {
+      if ("focus" in cliente) {
+        await cliente.focus();
+        if ("navigate" in cliente) await cliente.navigate(destino);
+        return;
+      }
+    }
+    await self.clients.openWindow(destino);
+  }));
 });
