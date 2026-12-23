@@ -29,16 +29,21 @@
     <label for="nome">Como o seu amor vai ver seu nome</label>
     <input id="nome" maxlength="30" autocomplete="given-name">
     <div id="caixa-codigo" class="caixa-codigo" hidden>
-      <span>Seu código (vale por 24 h)</span>
+      <span>Convite de vocês</span>
       <strong id="meu-codigo"></strong>
-      <span>Esperando a outra ponta…</span>
+      <button id="compartilhar-codigo" class="botao convite">Enviar convite para Maju</button>
+      <span>Ela só precisa abrir o link uma vez. Depois entra direto.</span>
     </div>
-    <button id="criar-codigo" class="botao principal">Criar código</button>
-    <form id="form-codigo">
-      <label for="codigo">Recebeu um código?</label>
-      <input id="codigo" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" required>
-      <button class="botao contorno">Entrar com código</button>
-    </form>
+    <button id="criar-codigo" class="botao principal">Criar convite</button>
+    <details class="entrada-manual">
+      <summary>Já recebeu um código? Digitar manualmente</summary>
+      <form id="form-codigo">
+        <label for="codigo">Código do convite</label>
+        <input id="codigo" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" required>
+        <button class="botao contorno">Vincular celular</button>
+      </form>
+    </details>
+    <p id="status-parear" class="legenda" role="status" aria-live="polite"></p>
     
   </section>
 
@@ -122,6 +127,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="config.js?v=6"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
