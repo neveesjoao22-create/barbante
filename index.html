@@ -45,15 +45,22 @@
   <div id="app" hidden>
     <section id="aba-inicio" class="tela">
       <h1>Barbante</h1>
-      <div class="telefone">
-        <svg viewBox="0 0 350 170" aria-hidden="true">
+      <div class="telefone" id="area-barbante">
+        <svg id="desenho-barbante" viewBox="0 0 350 170" aria-label="Arraste o fio para puxar e chamar seu amor">
+          <path id="area-puxar" class="fio-alvo" d="M62 62 Q175 170 288 62"/>
           <path id="barbante" class="fio" d="M62 62 Q175 170 288 62"/>
           <g class="lata"><path d="M14 36 60 46V80L14 90Z"/><ellipse cx="14" cy="63" rx="9" ry="27"/><path d="M336 36 290 46V80L336 90Z"/><ellipse cx="336" cy="63" rx="9" ry="27"/></g>
           <text x="10" y="128">Você</text><text id="nome-par-svg" x="340" y="128" text-anchor="end"></text>
         </svg>
+        <p class="dica-puxar">Puxe o fio com o dedo ou toque em uma das mensagens.</p>
       </div>
-      <button id="pensando" class="botao principal gigante">Pensando em você</button>
-      <p id="status-toque" class="legenda" role="status"></p>
+      <button id="pensando" class="botao principal gigante">🧵 Puxar o barbante</button>
+      <div class="acoes-rapidas" aria-label="Mandar carinho">
+        <button class="acao-carinho" data-toque="abraco"><span>🤗</span><small>Abraço</small></button>
+        <button class="acao-carinho" data-toque="beijo"><span>😘</span><small>Beijo</small></button>
+        <button class="acao-carinho" data-toque="saudade"><span>💗</span><small>Saudade</small></button>
+      </div>
+      <p id="status-toque" class="legenda status-central" role="status" aria-live="polite"></p>
       <div class="bento">
         <button id="cartao-humor-par" class="cartao humor-par">
           <span class="legenda"><span class="nome-par"></span> está</span>
@@ -71,10 +78,17 @@
 
     <section id="aba-humor" class="tela" hidden>
       <h1>Como você está?</h1>
-      <div id="termometro">
-        <output id="nome-humor" for="nivel"></output>
-        <input id="nivel" type="range" min="1" max="5" step="1" value="3" aria-label="Seu humor">
-        <div class="pontas"><span>preciso de colo</span><span>radiante</span></div>
+      <div id="termometro" class="seletor-humor">
+        <output id="nome-humor">De boa</output>
+        <input id="nivel" type="hidden" value="3">
+        <p class="legenda">Escolha o que combina com seu momento:</p>
+        <div class="opcoes-humor" role="group" aria-label="Escolha seu humor">
+          <button type="button" class="opcao-humor" data-nivel="1" aria-pressed="false"><span>🥺</span><small>Preciso de colo</small></button>
+          <button type="button" class="opcao-humor" data-nivel="2" aria-pressed="false"><span>🌧️</span><small>Pra baixo</small></button>
+          <button type="button" class="opcao-humor" data-nivel="3" aria-pressed="true"><span>😌</span><small>De boa</small></button>
+          <button type="button" class="opcao-humor" data-nivel="4" aria-pressed="false"><span>😊</span><small>Feliz</small></button>
+          <button type="button" class="opcao-humor" data-nivel="5" aria-pressed="false"><span>✨</span><small>Radiante</small></button>
+        </div>
       </div>
       <label for="recado">Recado curto (opcional)</label>
       <input id="recado" maxlength="140" placeholder="ex.: dia corrido, mas bom">
@@ -108,6 +122,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="config.js?v=6"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
