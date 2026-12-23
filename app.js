@@ -12,14 +12,6 @@ const hora = (d) => new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", m
 const diaCurto = (d) => new Date(d).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
 
 let sb, eu = null, par = null, canal = null, espera = null, ultimoToqueVisto = null;
-let autenticacaoEmAndamento = false;
-
-function bloquearBotoesAuth(bloquear) {
-  $("#form-login").querySelectorAll("button").forEach((botao) => {
-    botao.disabled = bloquear;
-  });
-}
-
 function mostrar(id) {
   for (const t of ["tela-carregando", "tela-parear", "app"]) $("#" + t).hidden = t !== id;
 }
@@ -83,37 +75,6 @@ function explicar(e) {
   }
   const chave = e?.message || e?.code || "sem mensagem";
   return `Erro: ${ERROS[chave] || chave}` + (e?.code ? ` | Código: ${e.code}` : "") + (e?.status ? ` | HTTP: ${e.status}` : "");
-}
-
-async function autenticar(criar) {
-  if (autenticacaoEmAndamento) return;
-  if (!$("#form-login").reportValidity()) return;
-  const dados = { email: $("#email").value.trim().toLowerCase(), password: $("#senha").value };
-  autenticacaoEmAndamento = true;
-  bloquearBotoesAuth(true);
-  try {
-    const { data, error } = criar
-      ? await sb.auth.signUp({
-          ...dados,
-          options: {
-            emailRedirectTo: new URL("./", window.location.href).href,
-          },
-        })
-      : await sb.auth.signInWithPassword(dados);
-    if (error) return alert(explicar(error));
-    if (!data.session && data.user?.identities?.length === 0) {
-      return alert("Esse e-mail já tem uma conta. Use Entrar ou toque em “Esqueci minha senha” para recuperar o acesso.");
-    }
-    if (!data.session) return alert("Conta criada. Confirme pelo e-mail e depois toque em Entrar. Confira também a caixa de spam.");
-    eu = data.session.user;
-    await carregarPar();
-  } catch (e) {
-    console.error("Falha ao autenticar no Supabase:", e);
-    alert(explicar(e));
-  } finally {
-    autenticacaoEmAndamento = false;
-    bloquearBotoesAuth(false);
-  }
 }
 
 async function carregarPar() {
@@ -318,20 +279,6 @@ async function ativar() {
 function desligarCanal() {
   if (canal) sb.removeChannel(canal);
   canal = null; ultimoToqueVisto = null;
-}
-async function limpar() {
-  clearTimeout(espera); desligarCanal(); eu = par = null; termometroMexido = false;
-  $("#form-login").reset(); $("#form-codigo").reset(); $("#nome").value = ""; $("#recado").value = "";
-  abrirAba("inicio"); mostrar("tela-login");
-}
-async function sair() {
-  if ("serviceWorker" in navigator) {
-    const reg = await navigator.serviceWorker.getRegistration();
-    const sub = await reg?.pushManager?.getSubscription();
-    if (sub) { await sb.from("assinaturas").delete().eq("endpoint", sub.endpoint); await sub.unsubscribe(); }
-  }
-  await sb.auth.signOut({ scope: "local" });
-  await limpar();
 }
 
 /* ---------- início ---------- */
