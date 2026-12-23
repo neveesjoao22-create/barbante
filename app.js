@@ -345,20 +345,10 @@ async function iniciar() {
   if (CONFIG.SUPABASE_URL.includes("SEU-PROJETO")) { $("#msg-carregando").textContent = "Falta preencher o arquivo config.js (veja o guia)."; return; }
   // Versão de diagnóstico para confirmar que o navegador carregou este arquivo.
   console.info("[Barbante] acesso automático carregado.");
-  // Preserva os cabeçalhos da requisição e garante o envio da chave pública.
-  const fetchComApikey = (entrada, opcoes = {}) => {
-    const cabecalhos = new Headers(entrada instanceof Request ? entrada.headers : undefined);
-    new Headers(opcoes.headers || {}).forEach((valor, nome) => cabecalhos.set(nome, valor));
-    cabecalhos.set("apikey", CONFIG.SUPABASE_KEY);
-    console.info("[Barbante] Requisição Supabase; cabeçalho apikey presente:", cabecalhos.has("apikey"));
-    return fetch(entrada, { ...opcoes, headers: cabecalhos });
-  };
-  sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY, {
-    global: {
-      headers: { apikey: CONFIG.SUPABASE_KEY },
-      fetch: fetchComApikey,
-    },
-  });
+  // O cliente oficial gerencia sozinho os cabeçalhos apikey e Authorization.
+  // Um fetch personalizado aqui podia descartar o token da sessão anônima,
+  // fazendo o banco receber as chamadas como role "anon".
+  sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
   ligar();
   pintarTermometro();
   const { data, error: erroSessao } = await sb.auth.getSession();
