@@ -9,11 +9,10 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Barbante">
-  <meta name="theme-color" content="#F8F9FA" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#14181D" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#080B16">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="estilo.css?v=20">
 </head>
 <body>
 <main>
@@ -57,13 +56,16 @@
           <g class="lata"><path d="M14 36 60 46V80L14 90Z"/><ellipse cx="14" cy="63" rx="9" ry="27"/><path d="M336 36 290 46V80L336 90Z"/><ellipse cx="336" cy="63" rx="9" ry="27"/></g>
           <text x="10" y="128">Você</text><text id="nome-par-svg" x="340" y="128" text-anchor="end"></text>
         </svg>
-        <p class="dica-puxar">Puxe o fio com o dedo ou toque em uma das mensagens.</p>
+        <p class="dica-puxar">Puxe o fio ou escolha como quer mandar carinho.</p>
       </div>
       <button id="pensando" class="botao principal gigante">🧵 Puxar o barbante</button>
       <div class="acoes-rapidas" aria-label="Mandar carinho">
         <button class="acao-carinho" data-toque="abraco"><span>🤗</span><small>Abraço</small></button>
         <button class="acao-carinho" data-toque="beijo"><span>😘</span><small>Beijo</small></button>
         <button class="acao-carinho" data-toque="saudade"><span>💗</span><small>Saudade</small></button>
+        <button class="acao-carinho" data-toque="teamo"><span>💘</span><small>Te amo</small></button>
+        <button class="acao-carinho" data-toque="bomdia"><span>☀️</span><small>Bom dia</small></button>
+        <button class="acao-carinho" data-toque="boanoite"><span>🌙</span><small>Boa noite</small></button>
       </div>
       <p id="status-toque" class="legenda status-central" role="status" aria-live="polite"></p>
       <div class="bento">
@@ -127,6 +129,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="config.js?v=6"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
