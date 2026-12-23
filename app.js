@@ -31,18 +31,21 @@ function abrirAba(nome) {
 
 /* ---------- barbante ---------- */
 let quadro;
-function balancar(sentido) {
+function balancar(sentido = 1) {
   const fio = $("#barbante");
   cancelAnimationFrame(quadro);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    fio.setAttribute("d", "M62 62 Q175 170 288 62");
+    return;
+  }
   const inicio = performance.now();
   (function passo(agora) {
     const t = Math.max(0, (agora - inicio) / 1000);
-    const forca = Math.exp(-2.2 * t);
-    const y = 170 + Math.sin(t * 18) * 70 * forca;
-    const x = 175 - sentido * Math.cos(t * 6) * 90 * forca;
+    const forca = Math.exp(-1.55 * t);
+    const y = 170 + Math.sin(t * 16) * 92 * forca;
+    const x = 175 - sentido * Math.cos(t * 5.5) * 110 * forca;
     fio.setAttribute("d", `M62 62 Q${x.toFixed(1)} ${y.toFixed(1)} 288 62`);
-    if (t < 2.2) quadro = requestAnimationFrame(passo);
+    if (t < 3) quadro = requestAnimationFrame(passo);
     else fio.setAttribute("d", "M62 62 Q175 170 288 62");
   })(inicio);
 }
@@ -215,25 +218,56 @@ function desenharSemana(lista) {
 
 let termometroMexido = false;
 function pintarTermometro() {
-  const [nome, cor] = HUMORES[$("#nivel").value - 1];
+  const nivel = Number($("#nivel").value);
+  const [nome, cor] = HUMORES[nivel - 1] || HUMORES[2];
   $("#nome-humor").textContent = nome;
   $("#nivel").setAttribute("aria-valuetext", nome);
   $("#termometro").style.setProperty("--cor", cor);
+  $(".opcao-humor").forEach((botao) => {
+    const selecionado = Number(botao.dataset.nivel) === nivel;
+    botao.setAttribute("aria-pressed", String(selecionado));
+  });
 }
 
-async function pensar() {
+const MENSAGENS_TOQUE = {
+  pensando: "Está pensando em você.",
+  puxao: "Puxou o barbante para chamar você.",
+  abraco: "Mandou um abraço bem apertado. 🤗",
+  beijo: "Mandou um beijo. 😘",
+  saudade: "Está com saudade de você. 💗",
+};
+
+async function pensar(tipo = "pensando") {
   const botao = $("#pensando");
-  botao.disabled = true;
-  balancar(1);
-  $("#status-toque").textContent = "Enviando…";
-  const { data, error } = await sb.functions.invoke("toque", { method: "POST" });
-  if (error) {
-    $("#status-toque").textContent = error.context?.status === 429 ? "Calma, o barbante ainda está balançando. Espere uns segundos." : "O toque não foi. Tente de novo.";
-  } else {
-    $("#status-toque").textContent = data.enviados ? "Toque enviado." : `Toque salvo, mas ${par.nome} ainda não ativou as notificações.`;
-    await atualizar();
+  const botoes = [...$(".acao-carinho"), botao];
+  if (botoes.some((b) => b.disabled)) return;
+  botoes.forEach((b) => b.disabled = true);
+  balancar(tipo === "beijo" ? -1 : 1);
+  navigator.vibrate?.(35);
+  $("#status-toque").textContent = "Mandando carinho…";
+  try {
+    const { data, error } = await sb.functions.invoke("toque", {
+      method: "POST",
+      body: { tipo },
+    });
+    if (error) {
+      const status = error.context?.status;
+      $("#status-toque").textContent = status === 429
+        ? "Calma! Espere só um instantinho antes de mandar outro carinho."
+        : "O carinho não chegou. Confira a conexão e tente novamente.";
+      console.error("Falha ao enviar carinho:", error);
+    } else {
+      $("#status-toque").textContent = data.enviados
+        ? MENSAGENS_TOQUE[tipo] || "Carinho enviado!"
+        : "Carinho registrado! Quando a outra pessoa ativar os avisos, também receberá a notificação.";
+      await atualizar();
+    }
+  } catch (erro) {
+    console.error("Falha ao enviar carinho:", erro);
+    $("#status-toque").textContent = "Não consegui enviar agora. Tente novamente.";
+  } finally {
+    botoes.forEach((b) => b.disabled = false);
   }
-  botao.disabled = false;
 }
 
 /* ---------- notificações ---------- */
@@ -319,8 +353,38 @@ function ligar() {
   });
   $$("nav button").forEach((b) => b.addEventListener("click", () => abrirAba(b.dataset.aba)));
   $("#cartao-humor-par").addEventListener("click", () => abrirAba("humor"));
-  $("#pensando").addEventListener("click", pensar);
-  $("#nivel").addEventListener("input", () => { termometroMexido = true; pintarTermometro(); });
+  $("#pensando").addEventListener("click", () => pensar("pensando"));
+  $(".acao-carinho").forEach((botao) => botao.addEventListener("click", () => pensar(botao.dataset.toque)));
+  $(".opcao-humor").forEach((botao) => botao.addEventListener("click", () => {
+    $("#nivel").value = botao.dataset.nivel;
+    termometroMexido = true;
+    pintarTermometro();
+    navigator.vibrate?.(15);
+  }));
+
+  // Puxar o próprio fio com o dedo também envia um carinho.
+  const alvo = $("#area-puxar");
+  let inicioPuxao = null;
+  let distanciaPuxao = 0;
+  alvo.addEventListener("pointerdown", (evento) => {
+    inicioPuxao = evento.clientY;
+    distanciaPuxao = 0;
+    alvo.setPointerCapture(evento.pointerId);
+  });
+  alvo.addEventListener("pointermove", (evento) => {
+    if (inicioPuxao === null) return;
+    distanciaPuxao = Math.max(-20, Math.min(105, evento.clientY - inicioPuxao));
+    $("#barbante").setAttribute("d", `M62 62 Q175 ${170 + distanciaPuxao} 288 62`);
+  });
+  const soltarFio = () => {
+    if (inicioPuxao === null) return;
+    const puxou = distanciaPuxao > 24;
+    inicioPuxao = null;
+    $("#barbante").setAttribute("d", "M62 62 Q175 170 288 62");
+    if (puxou) pensar("puxao");
+  };
+  alvo.addEventListener("pointerup", soltarFio);
+  alvo.addEventListener("pointercancel", soltarFio);
   $("#enviar-humor").addEventListener("click", async () => {
     const { error } = await sb.from("humores").insert({ nivel: Number($("#nivel").value), recado: $("#recado").value.trim() || null });
     $("#status-humor").textContent = error ? "Não foi. Tente de novo." : `Enviado. ${par.nome} já pode ver.`;
