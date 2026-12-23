@@ -17,7 +17,7 @@ function mostrar(id) {
 }
 function abrirAba(nome) {
   for (const a of ["inicio", "humor", "ajustes"]) $("#aba-" + a).hidden = a !== nome;
-  $$("nav button").forEach((b) => b.dataset.aba === nome ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  $$$("nav button").forEach((b) => b.dataset.aba === nome ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   scrollTo(0, 0);
 }
 
@@ -109,7 +109,7 @@ function pegarNome() {
 
 /* ---------- tela principal ---------- */
 async function entrarNoApp() {
-  $$(".nome-par").forEach((e) => (e.textContent = par.nome));
+  $$$(".nome-par").forEach((e) => (e.textContent = par.nome));
   $("#nome-par-svg").textContent = par.nome;
   mostrar("app");
   if (!canal) {
@@ -184,7 +184,7 @@ function pintarTermometro() {
   $("#nome-humor").textContent = nome;
   $("#nivel").setAttribute("aria-valuetext", nome);
   $("#termometro").style.setProperty("--cor", cor);
-  $(".opcao-humor").forEach((botao) => {
+  $$(".opcao-humor").forEach((botao) => {
     const selecionado = Number(botao.dataset.nivel) === nivel;
     botao.setAttribute("aria-pressed", String(selecionado));
   });
@@ -330,11 +330,11 @@ function ligar() {
     if (error) return alert(explicar(error));
     await carregarPar();
   });
-  $$("nav button").forEach((b) => b.addEventListener("click", () => abrirAba(b.dataset.aba)));
+  $$$("nav button").forEach((b) => b.addEventListener("click", () => abrirAba(b.dataset.aba)));
   $("#cartao-humor-par").addEventListener("click", () => abrirAba("humor"));
   $("#pensando").addEventListener("click", () => pensar("pensando"));
-  $(".acao-carinho").forEach((botao) => botao.addEventListener("click", () => pensar(botao.dataset.toque)));
-  $(".opcao-humor").forEach((botao) => botao.addEventListener("click", () => {
+  $$(".acao-carinho").forEach((botao) => botao.addEventListener("click", () => pensar(botao.dataset.toque)));
+  $$(".opcao-humor").forEach((botao) => botao.addEventListener("click", () => {
     $("#nivel").value = botao.dataset.nivel;
     termometroMexido = true;
     pintarTermometro();
