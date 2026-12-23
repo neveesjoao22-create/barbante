@@ -17,35 +17,10 @@
 </head>
 <body>
 <main>
-  <section id="tela-carregando" class="tela"><h1>Barbante</h1><p id="msg-carregando" class="legenda">Esticando o barbante…</p></section>
-
-  <section id="tela-login" class="tela" hidden>
+  <section id="tela-carregando" class="tela">
     <h1>Barbante</h1>
-    <p class="legenda">Um telefone de latinha só para vocês dois.</p>
-    <form id="form-login" class="cartao">
-      <label for="email">E-mail</label>
-      <input id="email" type="email" autocomplete="email" required>
-      <label for="senha">Senha (mínimo 6 caracteres)</label>
-      <input id="senha" type="password" autocomplete="current-password" minlength="6" required>
-      <button type="button" id="mostrar-senha" class="botao texto">Mostrar senha</button>
-      <button class="botao principal">Entrar</button>
-      <button type="button" id="criar-conta" class="botao contorno">Criar conta</button>
-      <button type="button" id="recuperar-senha" class="botao texto">Esqueci minha senha</button>
-      <button type="button" id="reenviar-confirmacao" class="botao texto">Reenviar confirmação por e-mail</button>
-    </form>
-    <p class="dica-instalar legenda" hidden>No iPhone: antes de entrar, toque em Compartilhar e em “Adicionar à Tela de Início”. Depois abra pelo ícone.</p>
-  </section>
-
-  <section id="tela-recuperar" class="tela" hidden>
-    <h1>Nova senha</h1>
-    <p class="legenda">Escolha uma senha nova para entrar no Barbante.</p>
-    <form id="form-recuperar" class="cartao">
-      <label for="nova-senha">Nova senha (mínimo 6 caracteres)</label>
-      <input id="nova-senha" type="password" autocomplete="new-password" minlength="6" required>
-      <label for="confirmar-senha">Digite a senha novamente</label>
-      <input id="confirmar-senha" type="password" autocomplete="new-password" minlength="6" required>
-      <button class="botao principal">Salvar nova senha</button>
-    </form>
+    <p id="msg-carregando" class="legenda">Abrindo o Barbante para vocês…</p>
+    <a id="ativar-acesso-anonimo" href="https://supabase.com/dashboard/project/qieehbvtbpxauiernjjz/auth/providers" target="_blank" rel="noopener" hidden>Ativar acesso sem e-mail no Supabase</a>
   </section>
 
   <section id="tela-parear" class="tela" hidden>
@@ -64,7 +39,7 @@
       <input id="codigo" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" required>
       <button class="botao contorno">Entrar com código</button>
     </form>
-    <button class="botao texto sair">Sair da conta</button>
+    
   </section>
 
   <div id="app" hidden>
@@ -121,7 +96,6 @@
         <button id="ativar" class="botao principal">Ativar notificações</button>
         <p id="status-avisos" class="legenda" role="status"></p>
       </div>
-      <button class="botao contorno sair">Sair da conta</button>
       <button id="desfazer" class="botao texto">Desfazer o par e apagar o histórico</button>
     </section>
 
@@ -134,6 +108,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="config.js?v=6"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
