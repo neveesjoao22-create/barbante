@@ -21,7 +21,7 @@ function bloquearBotoesAuth(bloquear) {
 }
 
 function mostrar(id) {
-  for (const t of ["tela-carregando", "tela-login", "tela-recuperar", "tela-parear", "app"]) $("#" + t).hidden = t !== id;
+  for (const t of ["tela-carregando", "tela-parear", "app"]) $("#" + t).hidden = t !== id;
 }
 function abrirAba(nome) {
   for (const a of ["inicio", "humor", "ajustes"]) $("#aba-" + a).hidden = a !== nome;
@@ -120,7 +120,7 @@ async function carregarPar() {
   const meu = membros.find((m) => m.user_id === eu.id);
   par = membros.find((m) => m.user_id !== eu.id) || null;
   if (meu) $("#nome").value = meu.nome;
-  else if (!$("#nome").value.trim()) $("#nome").value = membros.length === 0 ? "João" : "Maju";
+  else if (!$("#nome").value.trim()) $("#nome").value = "João";
   if (meu && par) return entrarNoApp();
 
   desligarCanal();
@@ -302,70 +302,7 @@ async function sair() {
 
 /* ---------- início ---------- */
 function ligar() {
-  $("#form-login").addEventListener("submit", (e) => { e.preventDefault(); autenticar(false); });
-  $("#form-recuperar").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const senha = $("#nova-senha").value;
-    if (senha.length < 6) return alert("A senha precisa ter pelo menos 6 caracteres.");
-    if (senha !== $("#confirmar-senha").value) return alert("As senhas não são iguais.");
-    const { error } = await sb.auth.updateUser({ password: senha });
-    if (error) return alert(explicar(error));
-    $("#form-recuperar").reset();
-    alert("Senha alterada! Entre com a nova senha.");
-    await sb.auth.signOut({ scope: "local" });
-    mostrar("tela-login");
-  });
-  $("#criar-conta").addEventListener("click", () => autenticar(true));
-  $("#mostrar-senha").addEventListener("click", () => {
-    const campo = $("#senha");
-    const mostrarSenha = campo.type === "password";
-    campo.type = mostrarSenha ? "text" : "password";
-    $("#mostrar-senha").textContent = mostrarSenha ? "Ocultar senha" : "Mostrar senha";
-  });
-  $("#recuperar-senha").addEventListener("click", async () => {
-    const email = $("#email").value.trim().toLowerCase();
-    if (!email) return alert("Digite seu e-mail primeiro.");
-    if (autenticacaoEmAndamento) return;
-    autenticacaoEmAndamento = true;
-    bloquearBotoesAuth(true);
-    try {
-      const { error } = await sb.auth.resetPasswordForEmail(email, {
-        redirectTo: new URL("./", window.location.href).href,
-      });
-      if (error) return alert(explicar(error));
-      alert("Se esse e-mail estiver cadastrado, você receberá as instruções para criar uma nova senha. Confira também o spam.");
-    } catch (e) {
-      console.error("Falha ao solicitar recuperação de senha:", e);
-      alert(explicar(e));
-    } finally {
-      autenticacaoEmAndamento = false;
-      bloquearBotoesAuth(false);
-    }
-  });
-  $("#reenviar-confirmacao").addEventListener("click", async () => {
-    if (autenticacaoEmAndamento) return;
-    const email = $("#email").value.trim();
-    if (!email) return alert("Digite seu e-mail primeiro.");
-    autenticacaoEmAndamento = true;
-    bloquearBotoesAuth(true);
-    try {
-      const { error } = await sb.auth.resend({
-        type: "signup",
-        email,
-        options: {
-          emailRedirectTo: new URL("./", window.location.href).href,
-        },
-      });
-      if (error) return alert(explicar(error));
-      alert("Enviei o e-mail de confirmação. Abra a mensagem mais recente e clique no link.");
-    } catch (e) {
-      console.error("Falha ao reenviar confirmação:", e);
-      alert(explicar(e));
-    } finally {
-      autenticacaoEmAndamento = false;
-      bloquearBotoesAuth(false);
-    }
-  });
+
   $("#criar-codigo").addEventListener("click", async () => {
     const nome = pegarNome(); if (!nome) return;
     const { error } = await sb.rpc("criar_casal", { p_nome: nome });
@@ -374,6 +311,7 @@ function ligar() {
   });
   $("#form-codigo").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if ($("#nome").value.trim() === "João") $("#nome").value = "Maju";
     const nome = pegarNome(); if (!nome) return;
     const { error } = await sb.rpc("entrar_casal", { p_codigo: $("#codigo").value, p_nome: nome });
     if (error) return alert(explicar(error));
@@ -390,7 +328,6 @@ function ligar() {
   });
   $("#ativar").addEventListener("click", ativar);
   $("#atalho-avisos").addEventListener("click", ativar);
-  $$(".sair").forEach((b) => b.addEventListener("click", sair));
   $("#desfazer").addEventListener("click", async () => {
     if (!confirm("Isso apaga o par e todo o histórico dos DOIS. Continuar?")) return;
     const { error } = await sb.rpc("desfazer_par");
@@ -407,7 +344,7 @@ async function iniciar() {
   if (!window.supabase) { $("#msg-carregando").textContent = "Sem conexão. Abra de novo quando a internet voltar."; return; }
   if (CONFIG.SUPABASE_URL.includes("SEU-PROJETO")) { $("#msg-carregando").textContent = "Falta preencher o arquivo config.js (veja o guia)."; return; }
   // Versão de diagnóstico para confirmar que o navegador carregou este arquivo.
-  console.info("[Barbante] versão 6 carregada.");
+  console.info("[Barbante] acesso automático carregado.");
   // Preserva os cabeçalhos da requisição e garante o envio da chave pública.
   const fetchComApikey = (entrada, opcoes = {}) => {
     const cabecalhos = new Headers(entrada instanceof Request ? entrada.headers : undefined);
@@ -422,15 +359,25 @@ async function iniciar() {
       fetch: fetchComApikey,
     },
   });
-  sb.auth.onAuthStateChange((evento) => {
-    if (evento === "PASSWORD_RECOVERY") mostrar("tela-recuperar");
-  });
   ligar();
   pintarTermometro();
-  $(".dica-instalar").hidden = !ehIOS || instalado();
-  const { data } = await sb.auth.getSession();
-  if (!data.session) return mostrar("tela-login");
-  eu = data.session.user;
+  const { data, error: erroSessao } = await sb.auth.getSession();
+  if (erroSessao) {
+    $("#msg-carregando").textContent = "Não consegui recuperar a sessão. Atualize a página e tente novamente.";
+    return;
+  }
+  let sessao = data.session;
+  if (!sessao) {
+    const { data: anonimo, error } = await sb.auth.signInAnonymously();
+    if (error) {
+      console.error("Falha ao criar acesso automático:", error);
+      $("#msg-carregando").textContent = "Falta ativar o acesso anônimo no Supabase. Abra o link abaixo e ative “Allow anonymous sign-ins”. Depois volte aqui e atualize a página.";
+      $("#ativar-acesso-anonimo").hidden = false;
+      return;
+    }
+    sessao = anonimo.session;
+  }
+  eu = sessao.user;
   await carregarPar();
 }
 iniciar();
