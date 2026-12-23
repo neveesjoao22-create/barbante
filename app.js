@@ -12,6 +12,7 @@ const hora = (d) => new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", m
 const diaCurto = (d) => new Date(d).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
 
 let sb, eu = null, par = null, canal = null, espera = null, ultimoToqueVisto = null;
+let envioAtual = 0;
 function mostrar(id) {
   for (const t of ["tela-carregando", "tela-parear", "app"]) $("#" + t).hidden = t !== id;
 }
@@ -196,38 +197,39 @@ const MENSAGENS_TOQUE = {
   abraco: "Mandou um abraço bem apertado. 🤗",
   beijo: "Mandou um beijo. 😘",
   saudade: "Está com saudade de você. 💗",
+  teamo: "Mandou um eu te amo daqueles. 💘",
+  bomdia: "Desejou um dia lindo para você. ☀️",
+  boanoite: "Mandou um beijo de boa noite. 🌙",
 };
 
 async function pensar(tipo = "pensando") {
-  const botao = $("#pensando");
-  const botoes = [...$$(".acao-carinho"), botao];
-  if (botoes.some((b) => b.disabled)) return;
-  botoes.forEach((b) => b.disabled = true);
+  const envio = ++envioAtual;
   balancar(tipo === "beijo" ? -1 : 1);
-  navigator.vibrate?.(35);
-  $("#status-toque").textContent = "Mandando carinho…";
+  document.body.classList.remove("carinho-ativo");
+  void document.body.offsetWidth;
+  document.body.classList.add("carinho-ativo");
+  setTimeout(() => document.body.classList.remove("carinho-ativo"), 720);
+  navigator.vibrate?.(24);
+  $("#status-toque").textContent = "Carinho a caminho…";
   try {
     const { data, error } = await sb.functions.invoke("toque", {
       method: "POST",
       body: { tipo },
     });
     if (error) {
-      const status = error.context?.status;
-      $("#status-toque").textContent = status === 429
-        ? "Calma! Espere só um instantinho antes de mandar outro carinho."
-        : "O carinho não chegou. Confira a conexão e tente novamente.";
       console.error("Falha ao enviar carinho:", error);
+      if (envio === envioAtual) $("#status-toque").textContent = "Não consegui enviar. Confira a conexão e tente novamente.";
     } else {
-      $("#status-toque").textContent = data.enviados
-        ? MENSAGENS_TOQUE[tipo] || "Carinho enviado!"
-        : "Carinho registrado! Quando a outra pessoa ativar os avisos, também receberá a notificação.";
+      if (envio === envioAtual) {
+        $("#status-toque").textContent = data.enviados
+          ? MENSAGENS_TOQUE[tipo] || "Carinho enviado!"
+          : "Carinho registrado! Ative as notificações para receber avisos mesmo com o app fechado.";
+      }
       await atualizar();
     }
   } catch (erro) {
     console.error("Falha ao enviar carinho:", erro);
-    $("#status-toque").textContent = "Não consegui enviar agora. Tente novamente.";
-  } finally {
-    botoes.forEach((b) => b.disabled = false);
+    if (envio === envioAtual) $("#status-toque").textContent = "Não consegui enviar agora. Confira sua conexão.";
   }
 }
 
