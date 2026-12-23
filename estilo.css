@@ -65,3 +65,44 @@ nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(
 nav button { min-width: 92px; height: 56px; border: 0; border-radius: 30px; background: none; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
 nav button[aria-current=page] { background: var(--acento); color: #18181B; }
 nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+
+/* Experiência mais tátil e confortável no celular */
+.telefone { padding: 10px 4px 0; }
+.telefone svg { overflow: visible; touch-action: none; user-select: none; }
+.fio { stroke-width: 4; filter: drop-shadow(0 3px 3px rgba(80,55,30,.18)); }
+.fio-alvo { fill: none; stroke: transparent; stroke-width: 30; stroke-linecap: round; pointer-events: stroke; cursor: grab; touch-action: none; }
+.fio-alvo:active { cursor: grabbing; }
+.dica-puxar { text-align: center; color: var(--legenda); font-size: 13px; margin: -2px 0 4px; }
+.gigante { min-height: 88px; border-radius: 26px; box-shadow: 0 8px 0 rgba(110,55,70,.12); transition: transform .16s, box-shadow .16s, filter .16s; }
+.gigante:active { transform: translateY(4px) scale(.985); box-shadow: 0 3px 0 rgba(110,55,70,.12); filter: brightness(.97); }
+.acoes-rapidas { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.acao-carinho { min-height: 92px; border: 1px solid var(--borda); border-radius: 22px; background: var(--vidro); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; box-shadow: 0 5px 18px rgba(30,30,40,.05); transition: transform .15s, background .15s; }
+.acao-carinho:active { transform: scale(.94); background: var(--luz2); }
+.acao-carinho span { font-size: 29px; line-height: 1.1; }
+.acao-carinho small { font-size: 13px; font-weight: 700; }
+.status-central { text-align: center; min-height: 22px; font-weight: 600; }
+.seletor-humor { background: var(--vidro) !important; color: var(--texto) !important; border: 1px solid var(--borda); gap: 14px !important; }
+#nome-humor { min-height: 0; font-size: 30px; color: var(--texto); }
+.seletor-humor > .legenda { margin-top: -8px; }
+.opcoes-humor { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.opcao-humor { min-height: 86px; padding: 10px 8px; border: 1px solid var(--linha); border-radius: 18px; background: var(--campo); color: var(--texto); display: flex; flex-direction: row; align-items: center; gap: 10px; text-align: left; transition: transform .14s, border-color .14s, background .14s, box-shadow .14s; }
+.opcao-humor span { font-size: 27px; }
+.opcao-humor small { font-size: 13px; line-height: 1.2; font-weight: 700; }
+.opcao-humor[aria-pressed=true] { border: 2px solid var(--acento); background: var(--luz2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 16%, transparent); transform: translateY(-2px); }
+.opcao-humor:last-child { grid-column: 1 / -1; min-height: 68px; }
+.cartao, .opcao-humor, .acao-carinho { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+#enviar-humor { box-shadow: 0 6px 0 rgba(20,24,29,.12); }
+#enviar-humor:active { transform: translateY(3px); }
+#historico li { line-height: 1.45; }
+@media (max-width: 360px) {
+  main { padding-left: 14px; padding-right: 14px; }
+  .opcao-humor { min-height: 76px; gap: 7px; }
+  .opcao-humor span { font-size: 23px; }
+  .opcao-humor small { font-size: 12px; }
+  nav button { min-width: 82px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .telefone { animation: fio-chegando .7s ease-out both; }
+  @keyframes fio-chegando { from { opacity: .5; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+}
