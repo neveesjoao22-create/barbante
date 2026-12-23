@@ -222,9 +222,17 @@ async function pensar(tipo = "pensando") {
       if (envio === envioAtual) $("#status-toque").textContent = "Não consegui enviar. Confira a conexão e tente novamente.";
     } else {
       if (envio === envioAtual) {
-        $("#status-toque").textContent = data.enviados
-          ? MENSAGENS_TOQUE[tipo] || "Carinho enviado!"
-          : "Carinho registrado! Ative as notificações para receber avisos mesmo com o app fechado.";
+        if (data.enviados > 0) {
+          $("#status-toque").textContent = MENSAGENS_TOQUE[tipo] || "Carinho enviado!";
+        } else if (!data.push_configurado) {
+          $("#status-toque").textContent = "Carinho salvo, mas o servidor está sem configuração de notificações (VAPID).";
+        } else if (!data.assinaturas) {
+          $("#status-toque").textContent = "Carinho salvo, mas o outro celular ainda não tem uma assinatura de notificação ativa.";
+        } else if (data.falhas > 0) {
+          $("#status-toque").textContent = "Carinho salvo, mas o serviço de notificações recusou o envio. Confira a configuração VAPID.";
+        } else {
+          $("#status-toque").textContent = "Carinho salvo. O serviço aceitou o aviso, mas ainda não confirmou a entrega ao aparelho.";
+        }
       }
       await atualizar();
     }
