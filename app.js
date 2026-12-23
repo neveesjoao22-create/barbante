@@ -17,7 +17,7 @@ function mostrar(id) {
 }
 function abrirAba(nome) {
   for (const a of ["inicio", "humor", "ajustes"]) $("#aba-" + a).hidden = a !== nome;
-  $("nav button").forEach((b) => b.dataset.aba === nome ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  $$("nav button").forEach((b) => b.dataset.aba === nome ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   scrollTo(0, 0);
 }
 
@@ -109,7 +109,7 @@ function pegarNome() {
 
 /* ---------- tela principal ---------- */
 async function entrarNoApp() {
-  $(".nome-par").forEach((e) => (e.textContent = par.nome));
+  $$(".nome-par").forEach((e) => (e.textContent = par.nome));
   $("#nome-par-svg").textContent = par.nome;
   mostrar("app");
   if (!canal) {
@@ -200,7 +200,7 @@ const MENSAGENS_TOQUE = {
 
 async function pensar(tipo = "pensando") {
   const botao = $("#pensando");
-  const botoes = [...$(".acao-carinho"), botao];
+  const botoes = [...$$(".acao-carinho"), botao];
   if (botoes.some((b) => b.disabled)) return;
   botoes.forEach((b) => b.disabled = true);
   balancar(tipo === "beijo" ? -1 : 1);
@@ -330,7 +330,7 @@ function ligar() {
     if (error) return alert(explicar(error));
     await carregarPar();
   });
-  $("nav button").forEach((b) => b.addEventListener("click", () => abrirAba(b.dataset.aba)));
+  $$("nav button").forEach((b) => b.addEventListener("click", () => abrirAba(b.dataset.aba)));
   $("#cartao-humor-par").addEventListener("click", () => abrirAba("humor"));
   $("#pensando").addEventListener("click", () => pensar("pensando"));
   $$(".acao-carinho").forEach((botao) => botao.addEventListener("click", () => pensar(botao.dataset.toque)));
@@ -383,49 +383,54 @@ function ligar() {
 }
 
 async function iniciar() {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(console.error);
-  if (!window.supabase) { $("#msg-carregando").textContent = "Sem conexão. Abra de novo quando a internet voltar."; return; }
-  if (CONFIG.SUPABASE_URL.includes("SEU-PROJETO")) { $("#msg-carregando").textContent = "Falta preencher o arquivo config.js (veja o guia)."; return; }
-  // Versão de diagnóstico para confirmar que o navegador carregou este arquivo.
-  console.info("[Barbante] acesso automático carregado.");
-  // O cliente oficial gerencia sozinho os cabeçalhos apikey e Authorization.
-  // Um fetch personalizado aqui podia descartar o token da sessão anônima,
-  // fazendo o banco receber as chamadas como role "anon".
-  sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
-  ligar();
-  pintarTermometro();
-  const { data, error: erroSessao } = await sb.auth.getSession();
-  if (erroSessao) {
-    $("#msg-carregando").textContent = "Não consegui recuperar a sessão. Atualize a página e tente novamente.";
-    return;
-  }
-  let sessao = data.session;
-  if (!sessao) {
-    const { data: anonimo, error } = await sb.auth.signInAnonymously();
-    if (error) {
-      console.error("Falha ao criar acesso automático:", error);
-      $("#msg-carregando").textContent = "Falta ativar o acesso anônimo no Supabase. Abra o link abaixo e ative “Allow anonymous sign-ins”. Depois volte aqui e atualize a página.";
-      $("#ativar-acesso-anonimo").hidden = false;
-      return;
+  try {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch((erro) => console.error("Falha ao registrar cache:", erro));
     }
-    sessao = anonimo.session;
-  }
-  eu = sessao.user;
-  const parametros = new URLSearchParams(window.location.search);
-  const convite = parametros.get("convite");
-  if (convite) {
-    // O link do convite vincula este celular uma única vez.
-    history.replaceState({}, "", new URL("./", window.location.href).href);
-    $("#nome").value = "Maju";
-    mostrar("tela-parear");
-    $("#status-parear").textContent = "Conectando ao convite…";
-    const { error } = await sb.rpc("entrar_casal", { p_codigo: convite, p_nome: "Maju" });
-    if (error) {
-      $("#status-parear").textContent = explicar(error);
-      await carregarPar();
-      return;
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      throw new Error("A biblioteca do Supabase não carregou. Verifique a conexão e tente novamente.");
     }
+    if (!window.CONFIG || !CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_KEY) {
+      throw new Error("A configuração do Supabase não foi carregada.");
+    }
+    sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+    ligar();
+    pintarTermometro();
+    const { data, error: erroSessao } = await sb.auth.getSession();
+    if (erroSessao) throw erroSessao;
+    let sessao = data?.session || null;
+    if (!sessao) {
+      const { data: anonimo, error } = await sb.auth.signInAnonymously();
+      if (error) {
+        console.error("Falha ao criar acesso automático:", error);
+        $("#msg-carregando").textContent = "Não consegui criar o acesso automático. Confira se o acesso anônimo está ativado no Supabase e tente novamente.";
+        $("#ativar-acesso-anonimo").hidden = false;
+        return;
+      }
+      sessao = anonimo?.session || null;
+    }
+    if (!sessao?.user?.id) throw new Error("O Supabase não retornou uma sessão válida.");
+    eu = sessao.user;
+    const parametros = new URLSearchParams(window.location.search);
+    const convite = parametros.get("convite");
+    if (convite) {
+      history.replaceState({}, "", new URL("./", window.location.href).href);
+      $("#nome").value = "Maju";
+      mostrar("tela-parear");
+      $("#status-parear").textContent = "Conectando ao convite…";
+      const { error } = await sb.rpc("entrar_casal", { p_codigo: convite, p_nome: "Maju" });
+      if (error) {
+        $("#status-parear").textContent = explicar(error);
+        await carregarPar();
+        return;
+      }
+    }
+    await carregarPar();
+  } catch (erro) {
+    console.error("[Barbante] Falha ao iniciar:", erro);
+    mostrar("tela-carregando");
+    const detalhe = erro?.message || erro?.code || "erro desconhecido";
+    $("#msg-carregando").textContent = "Não consegui abrir o Barbante: " + detalhe;
   }
-  await carregarPar();
 }
 iniciar();
