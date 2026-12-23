@@ -1,4 +1,4 @@
-const CACHE = "barbante-v8";
+const CACHE = "barbante-v9";
 const ARQUIVOS = ["./", "index.html", "estilo.css", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
