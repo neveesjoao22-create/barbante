@@ -75,6 +75,9 @@ function explicar(e) {
   if (codigo.includes("email_not_confirmed") || mensagem === "email not confirmed") {
     return "Seu e-mail ainda não foi confirmado. Abra a mensagem de confirmação e clique no link antes de entrar.";
   }
+  if (codigo.includes("invalid_credentials") || mensagem.includes("invalid login credentials")) {
+    return "O Supabase não reconheceu a combinação de e-mail e senha. Confira o e-mail e a senha. Se você acabou de criar a conta, confirme primeiro o e-mail recebido. Se esqueceu a senha, use “Esqueci minha senha”.";
+  }
   const chave = e?.message || e?.code || "sem mensagem";
   return `Erro: ${ERROS[chave] || chave}` + (e?.code ? ` | Código: ${e.code}` : "") + (e?.status ? ` | HTTP: ${e.status}` : "");
 }
@@ -82,7 +85,7 @@ function explicar(e) {
 async function autenticar(criar) {
   if (autenticacaoEmAndamento) return;
   if (!$("#form-login").reportValidity()) return;
-  const dados = { email: $("#email").value.trim(), password: $("#senha").value };
+  const dados = { email: $("#email").value.trim().toLowerCase(), password: $("#senha").value };
   autenticacaoEmAndamento = true;
   bloquearBotoesAuth(true);
   try {
@@ -114,6 +117,7 @@ async function carregarPar() {
   const meu = membros.find((m) => m.user_id === eu.id);
   par = membros.find((m) => m.user_id !== eu.id) || null;
   if (meu) $("#nome").value = meu.nome;
+  else if (!$("#nome").value.trim()) $("#nome").value = membros.length === 0 ? "João" : "Maju";
   if (meu && par) return entrarNoApp();
 
   desligarCanal();
@@ -297,6 +301,32 @@ async function sair() {
 function ligar() {
   $("#form-login").addEventListener("submit", (e) => { e.preventDefault(); autenticar(false); });
   $("#criar-conta").addEventListener("click", () => autenticar(true));
+  $("#mostrar-senha").addEventListener("click", () => {
+    const campo = $("#senha");
+    const mostrarSenha = campo.type === "password";
+    campo.type = mostrarSenha ? "text" : "password";
+    $("#mostrar-senha").textContent = mostrarSenha ? "Ocultar senha" : "Mostrar senha";
+  });
+  $("#recuperar-senha").addEventListener("click", async () => {
+    const email = $("#email").value.trim().toLowerCase();
+    if (!email) return alert("Digite seu e-mail primeiro.");
+    if (autenticacaoEmAndamento) return;
+    autenticacaoEmAndamento = true;
+    bloquearBotoesAuth(true);
+    try {
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: new URL("./", window.location.href).href,
+      });
+      if (error) return alert(explicar(error));
+      alert("Se esse e-mail estiver cadastrado, você receberá as instruções para criar uma nova senha. Confira também o spam.");
+    } catch (e) {
+      console.error("Falha ao solicitar recuperação de senha:", e);
+      alert(explicar(e));
+    } finally {
+      autenticacaoEmAndamento = false;
+      bloquearBotoesAuth(false);
+    }
+  });
   $("#reenviar-confirmacao").addEventListener("click", async () => {
     if (autenticacaoEmAndamento) return;
     const email = $("#email").value.trim();
