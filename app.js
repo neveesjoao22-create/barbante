@@ -21,7 +21,7 @@ function bloquearBotoesAuth(bloquear) {
 }
 
 function mostrar(id) {
-  for (const t of ["tela-carregando", "tela-login", "tela-parear", "app"]) $("#" + t).hidden = t !== id;
+  for (const t of ["tela-carregando", "tela-login", "tela-recuperar", "tela-parear", "app"]) $("#" + t).hidden = t !== id;
 }
 function abrirAba(nome) {
   for (const a of ["inicio", "humor", "ajustes"]) $("#aba-" + a).hidden = a !== nome;
@@ -300,6 +300,18 @@ async function sair() {
 /* ---------- início ---------- */
 function ligar() {
   $("#form-login").addEventListener("submit", (e) => { e.preventDefault(); autenticar(false); });
+  $("#form-recuperar").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const senha = $("#nova-senha").value;
+    if (senha.length < 6) return alert("A senha precisa ter pelo menos 6 caracteres.");
+    if (senha !== $("#confirmar-senha").value) return alert("As senhas não são iguais.");
+    const { error } = await sb.auth.updateUser({ password: senha });
+    if (error) return alert(explicar(error));
+    $("#form-recuperar").reset();
+    alert("Senha alterada! Entre com a nova senha.");
+    await sb.auth.signOut({ scope: "local" });
+    mostrar("tela-login");
+  });
   $("#criar-conta").addEventListener("click", () => autenticar(true));
   $("#mostrar-senha").addEventListener("click", () => {
     const campo = $("#senha");
@@ -406,6 +418,9 @@ async function iniciar() {
       headers: { apikey: CONFIG.SUPABASE_KEY },
       fetch: fetchComApikey,
     },
+  });
+  sb.auth.onAuthStateChange((evento) => {
+    if (evento === "PASSWORD_RECOVERY") mostrar("tela-recuperar");
   });
   ligar();
   pintarTermometro();
