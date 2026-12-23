@@ -286,9 +286,41 @@ function ligar() {
 
   $("#criar-codigo").addEventListener("click", async () => {
     const nome = pegarNome(); if (!nome) return;
-    const { error } = await sb.rpc("criar_casal", { p_nome: nome });
-    if (error) alert(explicar(error));
-    await carregarPar();
+    const botao = $("#criar-codigo");
+    botao.disabled = true;
+    try {
+      const { error } = await sb.rpc("criar_casal", { p_nome: nome });
+      if (error) { alert(explicar(error)); return; }
+      await carregarPar();
+      $("#status-parear").textContent = "Convite pronto! Envie o link para a outra pessoa.";
+    } catch (erro) {
+      console.error(erro);
+      $("#status-parear").textContent = "Não consegui criar o convite. Confira a internet e tente novamente.";
+    } finally {
+      botao.disabled = false;
+    }
+  });
+
+  $("#compartilhar-codigo").addEventListener("click", async () => {
+    const codigo = $("#meu-codigo").textContent.trim();
+    if (!codigo) return;
+    const convite = new URL("./", window.location.href);
+    convite.searchParams.set("convite", codigo);
+    const dados = { title: "Nosso convite do Barbante", text: "Abre esse convite para conectar nossos celulares no Barbante 💗", url: convite.href };
+    try {
+      if (navigator.share) await navigator.share(dados);
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(convite.href);
+        $("#status-parear").textContent = "Link copiado! Agora é só enviar para Maju.";
+      } else {
+        $("#status-parear").textContent = "Copie este código e envie: " + codigo;
+      }
+    } catch (erro) {
+      if (erro.name !== "AbortError") {
+        console.error(erro);
+        $("#status-parear").textContent = "Não consegui compartilhar. Envie o código: " + codigo;
+      }
+    }
   });
   $("#form-codigo").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -379,6 +411,21 @@ async function iniciar() {
     sessao = anonimo.session;
   }
   eu = sessao.user;
+  const parametros = new URLSearchParams(window.location.search);
+  const convite = parametros.get("convite");
+  if (convite) {
+    // O link do convite vincula este celular uma única vez.
+    history.replaceState({}, "", new URL("./", window.location.href).href);
+    $("#nome").value = "Maju";
+    mostrar("tela-parear");
+    $("#status-parear").textContent = "Conectando ao convite…";
+    const { error } = await sb.rpc("entrar_casal", { p_codigo: convite, p_nome: "Maju" });
+    if (error) {
+      $("#status-parear").textContent = explicar(error);
+      await carregarPar();
+      return;
+    }
+  }
   await carregarPar();
 }
 iniciar();
