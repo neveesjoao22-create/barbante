@@ -252,10 +252,14 @@ function base64ParaBytes(texto) {
   return Uint8Array.from(b, (c) => c.charCodeAt(0));
 }
 
-async function assinar() {
+async function assinar(forcarNova = false) {
   const reg = await navigator.serviceWorker.ready;
   const chave = base64ParaBytes(CONFIG.VAPID_PUBLIC_KEY);
   let sub = await reg.pushManager.getSubscription();
+  if (forcarNova && sub) {
+    await sub.unsubscribe();
+    sub = null;
+  }
   const chaveAtual = sub?.options?.applicationServerKey
     ? Array.from(new Uint8Array(sub.options.applicationServerKey)).join(",")
     : "";
@@ -294,8 +298,9 @@ async function conferirAvisos() {
   if (!temPush()) return avisos(ehIOS ? "Adicione o app à tela inicial para liberar este botão." : "Este navegador não aceita notificações. Use o Chrome.", false);
   if (Notification.permission === "denied") return avisos("Os avisos estão bloqueados. Libere nas configurações do celular.", false);
   if (Notification.permission !== "granted") return avisos("", false);
-  try { await assinar(); avisos("Este celular já recebe os toques.", true); }
-  catch (e) { console.error(e); avisos("Não consegui registrar este celular. Toque no botão para tentar de novo.", false); }
+  const registro = await navigator.serviceWorker.ready;
+  const assinatura = await registro.pushManager.getSubscription();
+  avisos(assinatura ? "Assinatura encontrada. Toque para renovar e sincronizar com o servidor." : "Toque para ativar as notificações neste celular.", false);
 }
 
 async function ativar() {
@@ -317,7 +322,7 @@ async function ativar() {
       return;
     }
     await navigator.serviceWorker.ready;
-    await assinar();
+    await assinar(true);
     ativado = true;
     avisos("Notificações ativadas neste celular. Faça o mesmo no outro aparelho.", true);
   } catch (erro) {
