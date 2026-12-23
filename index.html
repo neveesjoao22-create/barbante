@@ -9,10 +9,10 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Barbante">
-  <meta name="theme-color" content="#080B16">
+  <meta name="theme-color" content="#F8F9FA" media="(prefers-color-scheme: light)">\n  <meta name="theme-color" content="#14181D" media="(prefers-color-scheme: dark)">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap">
-  <link rel="stylesheet" href="estilo.css?v=20">
+  <link rel="stylesheet" href="estilo.css?v=21">
 </head>
 <body>
 <main>
@@ -90,11 +90,11 @@
         <input id="nivel" type="hidden" value="3">
         <p class="legenda">Escolha o que combina com seu momento:</p>
         <div class="opcoes-humor" role="group" aria-label="Escolha seu humor">
-          <button type="button" class="opcao-humor" data-nivel="1" aria-pressed="false"><span>🥺</span><small>Preciso de colo</small></button>
-          <button type="button" class="opcao-humor" data-nivel="2" aria-pressed="false"><span>🌧️</span><small>Pra baixo</small></button>
-          <button type="button" class="opcao-humor" data-nivel="3" aria-pressed="true"><span>😌</span><small>De boa</small></button>
-          <button type="button" class="opcao-humor" data-nivel="4" aria-pressed="false"><span>😊</span><small>Feliz</small></button>
-          <button type="button" class="opcao-humor" data-nivel="5" aria-pressed="false"><span>✨</span><small>Radiante</small></button>
+          <button type="button" class="opcao-humor" data-nivel="1" aria-pressed="false"><span>😠</span><small>Mal humor</small></button>
+          <button type="button" class="opcao-humor" data-nivel="2" aria-pressed="false"><span>😔</span><small>Triste</small></button>
+          <button type="button" class="opcao-humor" data-nivel="3" aria-pressed="true"><span>😐</span><small>Normal</small></button>
+          <button type="button" class="opcao-humor" data-nivel="4" aria-pressed="false"><span>😄</span><small>Bom humor</small></button>
+          <button type="button" class="opcao-humor" data-nivel="5" aria-pressed="false"><span>🥰</span><small>Feliz</small></button>
         </div>
       </div>
       <label for="recado">Recado curto (opcional)</label>
@@ -129,6 +129,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="config.js?v=6"></script>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>
