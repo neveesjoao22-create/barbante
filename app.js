@@ -93,11 +93,11 @@ async function carregarPar() {
     const { data } = await sb.from("casais").select("codigo").maybeSingle();
     $("#meu-codigo").textContent = data?.codigo || "";
     $("#caixa-codigo").hidden = !data?.codigo;
-    $("#criar-codigo").textContent = "Gerar outro código";
+    $("#criar-codigo").textContent = "Gerar novo convite";
     espera = setTimeout(carregarPar, 4000);
   } else {
     $("#caixa-codigo").hidden = true;
-    $("#criar-codigo").textContent = "Criar código";
+    $("#criar-codigo").textContent = "Criar convite";
   }
 }
 
