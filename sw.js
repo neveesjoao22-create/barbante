@@ -48,7 +48,7 @@ self.addEventListener("push", (e) => {
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const destino = e.notification.data?.url || "./";
+  const destino = new URL(e.notification.data?.url || "./", self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clientes) => {
     for (const cliente of clientes) {
       if ("focus" in cliente) {
