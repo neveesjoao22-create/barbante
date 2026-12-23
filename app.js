@@ -304,6 +304,7 @@ async function ativar() {
     return conferirAvisos();
   }
   const botao = $("#ativar");
+  let ativado = false;
   botao.disabled = true;
   botao.textContent = "Ativando…";
   try {
@@ -317,13 +318,14 @@ async function ativar() {
     }
     await navigator.serviceWorker.ready;
     await assinar();
+    ativado = true;
     avisos("Notificações ativadas neste celular. Faça o mesmo no outro aparelho.", true);
   } catch (erro) {
     console.error("Falha ao ativar notificações:", erro);
     avisos(`Não consegui ativar: ${erro?.message || "verifique a conexão e tente novamente."}`, false);
   } finally {
-    botao.disabled = false;
-    if (Notification.permission === "granted") botao.textContent = "Ativar notificações";
+    botao.disabled = ativado;
+    botao.textContent = ativado ? "Notificações ativadas" : "Tentar novamente";
   }
 }
 
